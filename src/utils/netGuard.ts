@@ -11,6 +11,12 @@ const API_HOST = 'campus-backend-arfy.onrender.com';
 const READ_TIMEOUT_MS = 30000;
 const WRITE_TIMEOUT_MS = 50000;
 const RETRY_DELAYS_MS = [1500, 4000];
+
+// Wait about this long, plus a random part, so many phones do not all retry at the same moment
+const backoff = (i: number): number => {
+  const base = Math.min(8000, RETRY_DELAYS_MS[i] ?? 4000);
+  return Math.round(base / 2 + Math.random() * (base / 2));
+};
 const NO_LOGOUT_PATHS = ['/api/auth/', '/api/social/me']; // a wrong password also answers 401 there
 
 const originalFetch: typeof fetch = globalThis.fetch.bind(globalThis);
@@ -92,7 +98,7 @@ async function guardedFetch(input: RequestInfo | URL, init?: RequestInit): Promi
       if (starting) {
         setNet('waking');
         if (canRetry && i < attempts - 1) {
-          await sleep(RETRY_DELAYS_MS[i]);
+          await sleep(backoff(i));
           continue;
         }
       } else {
@@ -106,7 +112,7 @@ async function guardedFetch(input: RequestInfo | URL, init?: RequestInit): Promi
     } catch (err) {
       if (timer) clearTimeout(timer);
       lastError = err;
-      if (i < attempts - 1) await sleep(RETRY_DELAYS_MS[i]);
+      if (i < attempts - 1) await sleep(backoff(i));
     }
   }
   setNet((await internetReachable()) ? 'waking' : 'offline');

@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { useColors } from '../../theme/ThemeProvider';
 import CampusHero from '../../components/CampusHero';
+import AdultGate from '../../components/AdultGate';
 import { prettyCollege } from '../../utils/format';
 
 const API_URL = 'https://campus-backend-arfy.onrender.com';
@@ -184,6 +185,7 @@ export const HomeScreen = () => {
         </View>
 
         {/* Hero: the college photo from the profile cover */}
+        <AdultGate />
         <CampusHero college={user?.college} />
 
         {failed && (
