@@ -1,3 +1,6 @@
+import PostExtras from '../../components/PostExtras';
+import ReportButton from '../../components/ReportButton';
+import { getApproxLocation } from '../../utils/place';
 import { useAnonymousChoice } from '../../utils/anonPref';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
@@ -20,7 +23,7 @@ type PostCategory = 'All' | 'Meme' | 'Event' | 'Food' | 'Lost & Found' | 'Rant' 
 
 interface Comment { id: string; author: string; text: string; createdAt: string; }
 interface BuzzPost {
-  id: string; author: string; authorId?: string; anonymous?: boolean; category: PostCategory; content: string; image?: string;
+  id: string; author: string; authorId?: string; anonymous?: boolean; audience?: string; placeName?: string; placeLat?: number; placeLng?: number; placeUntil?: string; category: PostCategory; content: string; image?: string;
   reactions: { emoji: string; count: number; reacted: boolean }[];
   comments: Comment[]; comment_count?: number; createdAt: string; trending: boolean; saved?: boolean; isOwner?: boolean;
 }
@@ -278,6 +281,7 @@ const PostCard = ({ post, onReact, onComment, onDelete, onSave, onOpenProfile }:
 
       <TouchableOpacity activeOpacity={1} onPress={handleDoubleTap}>
         <Text style={ps.content}>{post.content}</Text>
+          <PostExtras post={post} />
       </TouchableOpacity>
 
       {post.image ? (
@@ -307,7 +311,8 @@ const PostCard = ({ post, onReact, onComment, onDelete, onSave, onOpenProfile }:
           <Ionicons name="chatbubble-outline" size={16} color={Colors.textMuted} />
           <Text style={ps.commentBtnText}>{post.comments.length || post.comment_count || 0}</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={ps.saveBtn} onPress={() => onSave(post.id)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={post.saved ? 'Unsave post' : 'Save post'}>
+        <ReportButton targetType="buzz_post" targetId={String(post.id)} />
+          <TouchableOpacity style={ps.saveBtn} onPress={() => onSave(post.id)} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={post.saved ? 'Unsave post' : 'Save post'}>
           <Ionicons name={post.saved ? 'bookmark' : 'bookmark-outline'} size={17} color={post.saved ? Colors.accent : Colors.textMuted} />
         </TouchableOpacity>
       </View>
@@ -334,7 +339,7 @@ const PostCard = ({ post, onReact, onComment, onDelete, onSave, onOpenProfile }:
 
 const CreatePostSheet = ({ visible, onClose, onPost }: {
   visible: boolean; onClose: () => void;
-  onPost: (content: string, category: PostCategory, media: PickedMedia | null, anonymous: boolean) => Promise<boolean>;
+  onPost: (content: string, category: PostCategory, media: PickedMedia | null, anonymous: boolean, extra: Record<string, unknown>) => Promise<boolean>;
 }) => {
   const Colors = useColors();
   const insets = useSafeAreaInsets();
@@ -343,6 +348,15 @@ const CreatePostSheet = ({ visible, onClose, onPost }: {
   const [category, setCategory] = useState<PostCategory>('Meme');
   const [media, setMedia] = useState<PickedMedia | null>(null);
   const [anonymous, setAnonymous, resetAnonymous] = useAnonymousChoice();
+  const [audience, setAudience] = useState<'college' | 'public'>('college');
+  const [placeName, setPlaceName] = useState('');
+  const [placeHours, setPlaceHours] = useState(6);
+  const [pin, setPin] = useState<{ lat: number; lng: number } | null>(null);
+  const addPin = async () => {
+    const p = await getApproxLocation();
+    if (!p) { Alert.alert('Location not available', 'Allow location for CampusConnect, or just write the place name.'); return; }
+    setPin(p);
+  };
   const [posting, setPosting] = useState(false);
 
   const cps = StyleSheet.create({
@@ -381,10 +395,15 @@ const CreatePostSheet = ({ visible, onClose, onPost }: {
   const handlePost = async () => {
     if (!content.trim() || posting) return;
     setPosting(true);
-    const ok = await onPost(content.trim(), category, media, anonymous);
+    const catKey = String(category).toLowerCase();
+    const extra: Record<string, unknown> = {
+      audience: catKey === 'meme' || catKey === 'news' ? audience : 'college',
+      ...(catKey === 'food' ? { placeName: placeName.trim(), placeLat: pin?.lat, placeLng: pin?.lng, placeHours } : {}),
+    };
+    const ok = await onPost(content.trim(), category, media, anonymous, extra);
     setPosting(false);
     if (ok) {
-      setContent(''); setCategory('Meme'); setMedia(null); resetAnonymous();
+      setContent(''); setCategory('Meme'); setMedia(null); resetAnonymous(); setAudience('college'); setPlaceName(''); setPin(null);
       onClose();
     }
   };
@@ -428,6 +447,35 @@ const CreatePostSheet = ({ visible, onClose, onPost }: {
             </View>
             <Switch value={anonymous} onValueChange={setAnonymous} trackColor={{ false: Colors.border, true: Colors.accent + '88' }} thumbColor={anonymous ? Colors.accent : Colors.textMuted} accessibilityLabel="Post anonymously" />
           </View>
+          <Text style={{ color: Colors.textDim, fontSize: 11.5, lineHeight: 16, marginBottom: 8 }}>No nudity, hate, threats, scams or phone numbers. Posts are checked automatically.</Text>
+          {['meme', 'news'].includes(String(category).toLowerCase()) ? (
+            <View style={{ backgroundColor: Colors.bg, borderRadius: 14, padding: 12, marginBottom: 10 }}>
+              <Text style={{ color: Colors.text, fontWeight: '700', fontSize: 13.5, marginBottom: 8 }}>Who can see this?</Text>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                {([['college', 'My college only'], ['public', 'Public, all colleges']] as const).map(([key, label]) => (
+                  <TouchableOpacity key={key} onPress={() => setAudience(key)} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1, minHeight: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: audience === key ? Colors.accent : Colors.card }}>
+                    <Text style={{ color: audience === key ? '#fff' : Colors.textMuted, fontWeight: '700', fontSize: 12.5 }}>{label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          ) : null}
+          {String(category).toLowerCase() === 'food' ? (
+            <View style={{ backgroundColor: Colors.bg, borderRadius: 14, padding: 12, marginBottom: 10, gap: 8 }}>
+              <Text style={{ color: Colors.text, fontWeight: '700', fontSize: 13.5 }}>Where is the food?</Text>
+              <TextInput value={placeName} onChangeText={setPlaceName} placeholder="e.g. Gate 2, Sharma ji's stall" placeholderTextColor={Colors.textDim} maxLength={80} style={{ backgroundColor: Colors.card, borderRadius: 10, padding: 10, color: Colors.text, fontSize: 13.5 }} />
+              <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                {[3, 6, 12].map((h) => (
+                  <TouchableOpacity key={h} onPress={() => setPlaceHours(h)} accessibilityRole="button" accessibilityLabel={`${h} hours`} style={{ paddingHorizontal: 12, minHeight: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: placeHours === h ? Colors.accent : Colors.card }}>
+                    <Text style={{ color: placeHours === h ? '#fff' : Colors.textMuted, fontWeight: '700', fontSize: 12.5 }}>{h} hours</Text>
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity onPress={addPin} accessibilityRole="button" accessibilityLabel="Add my area to the post" style={{ paddingHorizontal: 12, minHeight: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: pin ? '#22C55E33' : Colors.card }}>
+                  <Text style={{ color: pin ? '#22C55E' : Colors.textMuted, fontWeight: '700', fontSize: 12.5 }}>{pin ? 'Area added (about 100 m)' : 'Add my area'}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          ) : null}
           <View style={cps.mediaRow}>
             <TouchableOpacity style={cps.mediaBtn} onPress={() => choose('camera')} disabled={posting} accessibilityRole="button">
               <Ionicons name="camera-outline" size={18} color={Colors.text} />
@@ -501,7 +549,7 @@ export const BuzzScreen = () => {
         const mapped: BuzzPost[] = data.posts.map((p: any) => {
           const summary: any[] = Array.isArray(p.reaction_summary) ? p.reaction_summary : [];
           return {
-            id: p.id, author: p.author, authorId: p.author_id || undefined, anonymous: !!p.is_anonymous, category: p.category, content: p.content,
+            id: p.id, author: p.author, authorId: p.author_id || undefined, anonymous: !!p.is_anonymous, audience: p.audience, placeName: p.place_name, placeLat: p.place_lat, placeLng: p.place_lng, placeUntil: p.place_until, category: p.category, content: p.content,
             image: p.image_url || undefined,
             reactions: DEFAULT_REACTIONS.map((r) => {
               const hit = summary.find((x) => x.emoji === r.emoji);
@@ -595,14 +643,14 @@ export const BuzzScreen = () => {
   };
 
   // The photo or video goes to Cloudinary first, because the server only accepts https links
-  const handleCreatePost = async (content: string, category: PostCategory, media: PickedMedia | null, anonymous: boolean): Promise<boolean> => {
+  const handleCreatePost = async (content: string, category: PostCategory, media: PickedMedia | null, anonymous: boolean, extra: Record<string, unknown>): Promise<boolean> => {
     try {
       const token = await AsyncStorage.getItem('token');
       const imageUrl = media ? await uploadMedia(media) : null;
       const response = await fetch(`${API_URL}/api/buzz`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ content, category, imageUrl, anonymous }),
+        body: JSON.stringify({ content, category, imageUrl, anonymous, ...extra }),
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok) { fetchPosts(activeCategory, 1, false); return true; }

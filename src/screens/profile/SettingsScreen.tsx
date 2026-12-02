@@ -12,6 +12,7 @@ import EditProfileRow from './EditProfileRow';
 import MyCollegesRow from './MyCollegesRow';
 import MessagesRow from './MessagesRow';
 import BlockedRow from './BlockedRow';
+import ContactRow from './ContactRow';
 import AnonPostingRow from './AnonPostingRow';
 
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -95,7 +96,7 @@ export default function SettingsScreen() {
         </Section>
 
         <Section title="Safety">
-          <BlockedRow />
+          <BlockedRow /><ContactRow />
           <View style={styles.settingsCard}>
             <Row icon="warning" color={Colors.danger} label="Show SOS button" sub="Hold it for 2 seconds to send an alert" right={<Switch {...switchProps(sosMode !== 'hidden')} onValueChange={toggleSOS} accessibilityLabel="Show SOS button" />} />
             <View style={styles.divider} />
