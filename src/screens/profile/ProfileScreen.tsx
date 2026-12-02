@@ -12,6 +12,7 @@ import { thumb } from '../../utils/img';
 import { prettyCollege } from '../../utils/format';
 import { confirmLogout } from '../../utils/session';
 import { ProfileHero, HeroButton, HeroPill } from './ProfileExtras';
+import TrustCard, { useTrust } from '../../components/TrustCard';
 
 const API_URL = 'https://campus-backend-arfy.onrender.com';
 const PRIMARY = '#2F54EB';
@@ -66,6 +67,7 @@ export const ProfileScreen = () => {
   const [refreshKey, setRefreshKey] = useState(0);
   const [activeTab, setActiveTab] = useState<'listings' | 'ratings' | 'badges'>('listings');
   const [unreadCount, setUnreadCount] = useState(0);
+  const trustInfo = useTrust('me');
 
   const load = useCallback(async () => {
     try {
@@ -141,7 +143,7 @@ export const ProfileScreen = () => {
     );
   }
 
-  const trust = getTrust(profile.trustScore, Colors);
+  const trust = getTrust(trustInfo?.score ?? profile.trustScore, Colors);
   const badges = buildBadges(profile);
   const earned = badges.filter((b) => b.earned).length;
   const yearLabel = profile.year ? (/year/i.test(profile.year) ? profile.year : `Year ${profile.year}`) : '';
@@ -192,7 +194,7 @@ export const ProfileScreen = () => {
           }
           extraStats={[
             { label: 'Listed', value: profile.listings },
-            { label: 'Trust', value: profile.trustScore },
+            { label: 'Trust', value: trustInfo?.score ?? profile.trustScore },
           ]}
         />
 
@@ -213,34 +215,7 @@ export const ProfileScreen = () => {
         <View style={{ marginHorizontal: 16, marginTop: 14 }}><AnonPostingRow /></View>
 
         {/* Trust score */}
-        <View style={styles.card}>
-          <View style={styles.trustRow}>
-            <View style={[styles.ring, { borderColor: trust.color, backgroundColor: trust.color + '14' }]}>
-              <Text style={[styles.ringScore, { color: trust.color }]}>{profile.trustScore}</Text>
-              <Text style={styles.ringOf}>/100</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <View style={styles.trustTitleRow}>
-                <Text style={styles.cardTitle}>Trust score</Text>
-                <View style={[styles.chip, { backgroundColor: trust.color + '2E' }]}>
-                  <Text style={[styles.chipText, { color: trust.color }]}>{trust.label}</Text>
-                </View>
-              </View>
-              <Text style={styles.cardSub}>Grows with sales and good ratings from other students.</Text>
-              {[
-                { label: 'Sales', val: `${profile.sales} of 10`, done: profile.sales >= 10 },
-                { label: 'Average rating', val: profile.ratingsCount > 0 ? profile.avgRating.toFixed(1) : 'No ratings yet', done: profile.avgRating >= 4 && profile.ratingsCount > 0 },
-                { label: 'Verified', val: profile.verified ? 'Yes' : 'No', done: profile.verified },
-              ].map((item) => (
-                <View key={item.label} style={styles.trustItem}>
-                  <Ionicons name={item.done ? 'checkmark-circle' : 'ellipse-outline'} size={15} color={item.done ? Colors.success : Colors.textDim} />
-                  <Text style={styles.trustLabel}>{item.label}</Text>
-                  <Text style={styles.trustVal}>{item.val}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
-        </View>
+        <View style={{ marginHorizontal: 16, marginTop: 14 }}><TrustCard data={trustInfo} title="Your trust score" color={trust.color} label={trust.label} /></View>
 
         {/* Tabs */}
         <View style={styles.tabs}>

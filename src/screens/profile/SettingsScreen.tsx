@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme, useColors } from '../../theme/ThemeProvider';
 import { SOSButtonMode, getSOSButtonMode, setSOSButtonMode, onSOSButtonModeChange } from '../../utils/sosButton';
-import { confirmLogout } from '../../utils/session';
+import { confirmLogout, logoutEverywhere } from '../../utils/session';
 import VerificationRow from './VerificationRow';
 import StudyFieldRow from './StudyFieldRow';
 import EditProfileRow from './EditProfileRow';
@@ -101,7 +101,7 @@ export default function SettingsScreen() {
             <View style={styles.divider} />
             <Row icon="alert-circle" color={Colors.danger} label="Emergency (SOS)" sub="Open the emergency screen" onPress={() => navigation.navigate('SOS')} />
             <View style={styles.divider} />
-            <Row icon="school" color={Colors.success} label="Cross-college access" sub="Ask to see another college" onPress={() => navigation.navigate('CollegeAccess')} />
+            <Row icon="school" color={Colors.success} label="Cross-college access" sub="Ask to see another college" onPress={() => navigation.navigate('CollegeAccess')} /><View style={styles.divider} /><Row icon="log-out" color={Colors.danger} label="Log out from all devices" sub="Ends every login of your account" onPress={logoutEverywhere} />
           </View>
         </Section>
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { AiChat, useField } from '../../components/AiBits';
+import SeniorBanner from '../../components/SeniorBanner';
 
 const BASE_TOPICS = ['Career', 'Exams', 'Higher studies', 'Internships', 'College life', 'Skills'];
 
@@ -19,6 +20,7 @@ export default function SeniorGuideScreen() {
       title="AI Senior Guide"
       subtitle={`Advice in the style of a senior, for ${f.label}`}
       color="#EF4444"
+      extraHeader={<SeniorBanner />}
       chips={topics}
       starters={starters}
       introTitle="Your AI senior"

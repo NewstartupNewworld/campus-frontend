@@ -179,6 +179,7 @@ type ChatProps = {
   chips: string[]; onAddChip?: () => void;
   starters: string[]; introTitle: string; introText: string;
   makePayload: (q: string, context: string, chip: string) => Record<string, unknown>;
+  extraHeader?: React.ReactNode;
 };
 
 /** A question and answer chat on the shared AI route. Used by Doubt Solver and Senior Guide. */
@@ -217,6 +218,7 @@ export function AiChat(p: ChatProps) {
           </TouchableOpacity>
         ) : undefined}
       />
+      {p.extraHeader}
       <Chips horizontal options={p.chips} value={chip} onChange={setChip} color={p.color} onAdd={p.onAddChip} />
       <ScrollView
         ref={scrollRef}

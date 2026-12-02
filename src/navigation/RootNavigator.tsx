@@ -1,3 +1,4 @@
+import SeniorAnswersScreen from '../screens/academic/SeniorAnswersScreen';
 import AICoachScreen from '../screens/coach/AICoachScreen';
 import CoachSkillScreen from '../screens/coach/CoachSkillScreen';
 import MyFieldScreen from '../screens/profile/MyFieldScreen';
@@ -108,12 +109,12 @@ export function RootNavigator() {
     <NavigationContainer ref={navigationRef}>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {isLoggedIn ? (
-          <><Stack.Screen name="Main" component={TabNavigator} /><Stack.Screen name="DirectChat" component={DirectChatScreen} /><Stack.Screen name="DirectChats" component={DirectChatsScreen} /><Stack.Screen name="PublicProfile" component={PublicProfileScreen} /><Stack.Screen name="FollowList" component={FollowListScreen} /><Stack.Screen name="Blocked" component={BlockedScreen} /><Stack.Screen name="MyField" component={MyFieldScreen} /><Stack.Screen name="AICoach" component={AICoachScreen} /><Stack.Screen name="CoachSkill" component={CoachSkillScreen} /></>
+          <><Stack.Screen name="Main" component={TabNavigator} /><Stack.Screen name="DirectChat" component={DirectChatScreen} /><Stack.Screen name="DirectChats" component={DirectChatsScreen} /><Stack.Screen name="PublicProfile" component={PublicProfileScreen} /><Stack.Screen name="FollowList" component={FollowListScreen} /><Stack.Screen name="Blocked" component={BlockedScreen} /><Stack.Screen name="MyField" component={MyFieldScreen} /><Stack.Screen name="SeniorAnswers" component={SeniorAnswersScreen} /><Stack.Screen name="AICoach" component={AICoachScreen} /><Stack.Screen name="CoachSkill" component={CoachSkillScreen} /></>
         ) : (
           <>
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="Signup" component={SignupScreen} />
-            <><Stack.Screen name="Main" component={TabNavigator} /><Stack.Screen name="DirectChat" component={DirectChatScreen} /><Stack.Screen name="DirectChats" component={DirectChatsScreen} /><Stack.Screen name="PublicProfile" component={PublicProfileScreen} /><Stack.Screen name="FollowList" component={FollowListScreen} /><Stack.Screen name="Blocked" component={BlockedScreen} /><Stack.Screen name="MyField" component={MyFieldScreen} /><Stack.Screen name="AICoach" component={AICoachScreen} /><Stack.Screen name="CoachSkill" component={CoachSkillScreen} /></>
+            <><Stack.Screen name="Main" component={TabNavigator} /><Stack.Screen name="DirectChat" component={DirectChatScreen} /><Stack.Screen name="DirectChats" component={DirectChatsScreen} /><Stack.Screen name="PublicProfile" component={PublicProfileScreen} /><Stack.Screen name="FollowList" component={FollowListScreen} /><Stack.Screen name="Blocked" component={BlockedScreen} /><Stack.Screen name="MyField" component={MyFieldScreen} /><Stack.Screen name="SeniorAnswers" component={SeniorAnswersScreen} /><Stack.Screen name="AICoach" component={AICoachScreen} /><Stack.Screen name="CoachSkill" component={CoachSkillScreen} /></>
           </>
         )}
       </Stack.Navigator>

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '../../theme/ThemeProvider';
 import { prettyCollege } from '../../utils/format';
 import { ProfileHero, HeroButton, HeroPill, EducationSection } from '../profile/ProfileExtras';
+import TrustCard, { useTrust } from '../../components/TrustCard';
 
 const API_URL = 'https://campus-backend-arfy.onrender.com';
 
@@ -31,6 +32,7 @@ export default function PublicProfileScreen() {
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [opening, setOpening] = useState(false);
+  const trustInfo = useTrust(userId);
 
   const load = useCallback(async () => {
     try {
@@ -156,7 +158,7 @@ export default function PublicProfileScreen() {
           verified={user.verified}
           joined={joined}
           counts={{ followers: user.followers_count, following: user.following_count }}
-          extraStats={[{ label: 'Trust', value: user.trust_score ?? 0 }]}
+          extraStats={[{ label: 'Trust', value: trustInfo?.score ?? user.trust_score ?? 0 }]}
           left={
             <HeroButton onPress={() => navigation.goBack()} label="Go back">
               <Ionicons name="chevron-back" size={24} color="#fff" />
@@ -184,6 +186,7 @@ export default function PublicProfileScreen() {
               <Text style={{ color: colors.textMuted, fontSize: 13 }}>This is your profile</Text>
             </View>
           ) : null}
+          <TrustCard data={trustInfo} title="Trust score" />
           <EducationSection userId={user.id} />
         </View>
       </ScrollView>
