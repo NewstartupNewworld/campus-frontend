@@ -35,7 +35,7 @@ const readPhoto = (uri: string): Promise<string> =>
     xhr.send(null);
   });
 
-export const uploadLocalImage = async (uri: string): Promise<UploadResult> => {
+export const uploadLocalImage = async (uri: string, preset: string = CLOUDINARY_UPLOAD_PRESET): Promise<UploadResult> => {
   if (!isUploadConfigured()) {
     throw new Error('Photo upload is not set up yet. Add the Cloudinary values in src/utils/chatUpload.ts.');
   }
@@ -43,7 +43,7 @@ export const uploadLocalImage = async (uri: string): Promise<UploadResult> => {
   const dataUri = await readPhoto(uri);
   const formData = new FormData();
   formData.append('file', dataUri);
-  formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+  formData.append('upload_preset', preset);
 
   const response = await fetch(
     `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
@@ -55,3 +55,7 @@ export const uploadLocalImage = async (uri: string): Promise<UploadResult> => {
   }
   return { url: data.secure_url, publicId: data.public_id };
 };
+
+// ID cards and proof photos go to a private place: Cloudinary shows them only with a signed link, so nobody can open them from the address.
+export const PRIVATE_UPLOAD_PRESET = 'campusconnect_private';
+export const uploadPrivateImage = (uri: string): Promise<UploadResult> => uploadLocalImage(uri, PRIVATE_UPLOAD_PRESET);

@@ -7,7 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useColors } from '../../theme/ThemeProvider';
-import { uploadLocalImage } from '../../utils/chatUpload';
+import { uploadPrivateImage } from '../../utils/chatUpload';
 
 const BASE_URL = 'https://campus-backend-arfy.onrender.com';
 
@@ -57,7 +57,7 @@ export default function VerificationScreen({ navigation }: any) {
     if (!photoUri) return;
     try {
       setSubmitting(true);
-      const uploaded = await uploadLocalImage(photoUri);
+      const uploaded = await uploadPrivateImage(photoUri);
       const token = await getToken();
       const res = await fetch(`${BASE_URL}/api/verification/submit`, {
         method: 'POST',

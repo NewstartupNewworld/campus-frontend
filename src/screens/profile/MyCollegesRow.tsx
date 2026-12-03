@@ -7,7 +7,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { Ionicons } from '@expo/vector-icons';
 import { useColors } from '../../theme/ThemeProvider';
 import { useKeyboardPadding } from '../../utils/useKeyboardPadding';
-import { uploadLocalImage } from '../../utils/chatUpload';
+import { uploadPrivateImage } from '../../utils/chatUpload';
 
 const API_URL = 'https://campus-backend-arfy.onrender.com';
 
@@ -109,7 +109,7 @@ export default function MyCollegesRow({ onChanged }: { onChanged?: () => void })
     if (!proofUri) return Alert.alert('Proof needed', 'Please add a photo that shows the school or college name (ID card, marksheet, certificate or building board).');
     try {
       setSaving(true);
-      const uploaded = await uploadLocalImage(proofUri);
+      const uploaded = await uploadPrivateImage(proofUri);
       const token = await getToken();
       const res = await fetch(`${API_URL}/api/social/colleges`, {
         method: 'POST',
