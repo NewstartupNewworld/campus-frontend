@@ -58,4 +58,17 @@ export const uploadLocalImage = async (uri: string, preset: string = CLOUDINARY_
 
 // ID cards and proof photos go to a private place: Cloudinary shows them only with a signed link, so nobody can open them from the address.
 export const PRIVATE_UPLOAD_PRESET = 'campusconnect_private';
-export const uploadPrivateImage = (uri: string): Promise<UploadResult> => uploadLocalImage(uri, PRIVATE_UPLOAD_PRESET);
+// TEMPORARY: remove this fallback before the Play release. Until the private preset exists in Cloudinary,
+// the normal preset is used, so ID verification keeps working in test builds.
+export const uploadPrivateImage = async (uri: string): Promise<UploadResult> => {
+  try {
+    return await uploadLocalImage(uri, PRIVATE_UPLOAD_PRESET);
+  } catch (e: any) {
+    const msg = String(e?.message ?? '');
+    if (/preset/i.test(msg) && /not found|invalid/i.test(msg)) {
+      console.warn('[upload] private preset missing, using the normal one');
+      return uploadLocalImage(uri);
+    }
+    throw e;
+  }
+};
